@@ -5,7 +5,7 @@ reference decoder without an emulator or RTL simulation. It covers SEW 8/16/32
 integer and floating-point element-wise operations, reductions, Exp2,
 generic vector LOAD/STORE and VL/tail state. It also checks LOAD into v0 and
 rejection of the retired opcodes
-`0x09/0x0b/0x18/0x19/0x38/0x4c/0x4d/0x4e/0x4f/0x50/0x5e` without modifying v0.
+`0x09/0x0b/0x18/0x19/0x1a/0x38/0x4c/0x4d/0x4e/0x4f/0x50/0x5e` without modifying v0.
 These encodings remain illegal; the dedicated quantization test is retired.
 
 ## Scalar-offset slides
@@ -131,7 +131,7 @@ require full EMU validation.
 
 ## Retired Matrix Coupling
 
-Launch (0x18) and direct quantization (0x50/0x5e) are illegal instructions.
+Launch (0x18), EVU fence (0x1a), and direct quantization (0x50/0x5e) are illegal instructions.
 The compute reference regression checks all three with VL=0 and nonzero VL,
 all encoded element widths, no queued completion and unchanged VRF contents.
 Ordinary AME matrix instructions no longer feed a separate EVU matrix oracle.

@@ -652,14 +652,13 @@ static void check_vector_add_sequence(void) {
       const uint32_t instructions[] = {
           insn(0x10, sew, 1, 10, 0), insn(0x10, sew, 17, 10, 0), insn(0x11, sew, 1, 10, 0),
           insn(0x01, sew, 31, 1, 17), insn(0x11, sew, 31, 10, 0), insn(0x01, sew, 1, 1, 17),
-          insn(0x11, sew, 1, 10, 0), insn(0x01, sew, 17, 31, 17), insn(0x11, sew, 17, 10, 0),
-          insn(0x1a, 0, 0, 0, 0)};
-      const unsigned buffers[] = {0, 1, 2, 0, 3, 0, 4, 0, 5, 0};
-      uint64_t pcs[10];
-      for (unsigned i = 0; i < 10; ++i)
+          insn(0x11, sew, 1, 10, 0), insn(0x01, sew, 17, 31, 17), insn(0x11, sew, 17, 10, 0)};
+      const unsigned buffers[] = {0, 1, 2, 0, 3, 0, 4, 0, 5};
+      uint64_t pcs[9];
+      for (unsigned i = 0; i < 9; ++i)
         pcs[i] = run(instructions[i], UINT64_C(0x80030000) + buffers[i] * 0x1000 + GUARD);
-      CHECK(pending() == 10);
-      for (unsigned i = 0; i < 10; ++i) {
+      CHECK(pending() == 9);
+      for (unsigned i = 0; i < 9; ++i) {
         if ((instructions[i] >> 25) == 0x11) {
           const unsigned v = buffers[i] - 2;
           for (unsigned offset = 0; offset < VLEN_BYTES; offset += 64)
@@ -1737,7 +1736,7 @@ int main(int argc, char **argv) {
   CHECK(invalid.mcause == 2 && pending() == 0);
   invalid = run_raw(insn(0x39, 2, 0, 0, 0), 0);
   CHECK(invalid.mcause == 2 && pending() == 0);
-  const unsigned retired[] = {0x09, 0x0b, 0x18, 0x19, 0x38, 0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x5e};
+  const unsigned retired[] = {0x09, 0x0b, 0x18, 0x19, 0x1a, 0x38, 0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x5e};
   for (unsigned vl_case = 0; vl_case < 2; ++vl_case) {
     write_evu_csr(0x8c0, (UINT64_C(1) << 40) | (UINT64_C(16) << 32) | (vl_case ? 9 : 0));
     for (unsigned op = 0; op < sizeof(retired) / sizeof(retired[0]); ++op)

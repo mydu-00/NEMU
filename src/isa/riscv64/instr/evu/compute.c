@@ -493,8 +493,6 @@ static void math_register_groups(const EvuJob *job, uint32_t lmul, unsigned *sou
 
 void evu_compute_execute(Decode *s, EvuJob *job) {
   const EvuVType vt = evu_current_vtype();
-  if (job->opcode == EVU_FENCE)
-    return;
   const unsigned regs = source_regs(job);
   const uint32_t vlmax = evu_vlmax(job->sew, vt.lmul);
   const uint32_t vl = job->vl < vlmax ? job->vl : vlmax;

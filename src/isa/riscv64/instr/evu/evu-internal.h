@@ -28,8 +28,7 @@ enum {
   EVU_EXP2 = 0x0f,
   EVU_LOAD = 0x10,
   EVU_STORE = 0x11,
-  /* 0x18 (Launch), 0x50 and 0x5e (direct quantization) are retired. */
-  EVU_FENCE = 0x1a,
+  /* 0x18, 0x1a, 0x50 and 0x5e are reserved/retired. */
   EVU_SLL = 0x20,
   EVU_SRL = 0x21,
   EVU_SRA = 0x22,

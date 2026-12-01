@@ -336,8 +336,7 @@ static void execute_memory(EvuJob *job) {
 }
 
 static bool is_control(uint32_t opcode) {
-  return opcode == EVU_FENCE || opcode == EVU_SETVLI ||
-         opcode == EVU_SETVL;
+  return opcode == EVU_SETVLI || opcode == EVU_SETVL;
 }
 
 static bool is_supported_opcode(uint32_t opcode) {
@@ -389,7 +388,6 @@ static bool is_supported_opcode(uint32_t opcode) {
   case EVU_SETVL:
   case EVU_GATHER:
   case EVU_GATHER_IMM:
-  case EVU_FENCE:
     return true;
   default:
     return false;
@@ -480,7 +478,7 @@ void evu_execute(Decode *s, uint32_t instr, uint64_t base) {
   if (opcode == EVU_SETVLI || opcode == EVU_SETVL) {
     execute_setv(s, job);
     job->vl = (uint32_t)cpu.evu.vl;
-  } else if (opcode != EVU_FENCE) {
+  } else {
     job->vl = evu_current_vl(job->sew);
     if (evu_element_zero(raw_opcode))
       job->vl = job->vl != 0 && cpu.evu.vstart == 0 ? 1 : 0;
@@ -490,7 +488,7 @@ void evu_execute(Decode *s, uint32_t instr, uint64_t base) {
       evu_compute_execute(s, job);
   }
 
-  if (opcode != EVU_STORE && opcode != EVU_FENCE)
+  if (opcode != EVU_STORE)
     evu_context_dirty();
   if (asynchronous) {
     ++count;
