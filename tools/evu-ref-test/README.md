@@ -12,7 +12,10 @@ These encodings remain illegal; the dedicated quantization test is retired.
 
 For packed BF16 add and multiply, run
 `evu_compute_ref_test <reference.so> --bf16-arithmetic <trace-file>`.
-The 32 records include both operations at eight lengths and two input patterns.
+The 32 records include both operations at eight lengths and two input patterns,
+including the RISC-V unbounded-exponent tininess boundaries
+`0x0080*0x3f7f -> 0x0080, UF|NX` and
+`0x0092*0x3f60 -> 0x0080, NX`.
 Each checks the entire result register and its three neighbours, compares the
 completion flags, and checks that pre-existing DZ survives completion. Twelve
 additional illegal instructions check register overlap, width and LMUL. The

@@ -517,13 +517,15 @@ static void check_low_precision(const char *trace_path) {
 
 static void check_bf16_arithmetic(const char *path) {
   struct bf16_case { uint16_t a, b, result; uint8_t flags; };
-  static const struct bf16_case pairs[][8] = {
+  static const struct bf16_case pairs[][10] = {
     {{0x3f80,0x3b80,0x3f80,1}, {0x3f81,0x3b80,0x3f82,1}, {1,1,2,0},
      {0x7f80,0xff80,0x7fc0,16}, {0x7f7f,0x7f7f,0x7f80,5}, {0x8000,0x8000,0x8000,0},
-     {0x7fc1,0x4000,0x7fc0,0}, {0x7f81,0x3f80,0x7fc0,16}},
-    {{0x0080,0x3f7f,0x0080,1}, {1,0x3f00,0,3}, {0x0080,0x3f00,0x0040,0},
+     {0x7fc1,0x4000,0x7fc0,0}, {0x7f81,0x3f80,0x7fc0,16},
+     {0x0080,0x3f7f,0x3f7f,1}, {0x0092,0x3f60,0x3f60,1}},
+    {{0x0080,0x3f7f,0x0080,3}, {1,0x3f00,0,3}, {0x0080,0x3f00,0x0040,0},
      {0,0x7f80,0x7fc0,16}, {0x7f7f,0x4000,0x7f80,5}, {0x8000,0x4000,0x8000,0},
-     {0x7fc1,0x4000,0x7fc0,0}, {0x7f81,0x3f80,0x7fc0,16}}
+     {0x7fc1,0x4000,0x7fc0,0}, {0x7f81,0x3f80,0x7fc0,16},
+     {0x0080,0x3f7f,0x0080,3}, {0x0092,0x3f60,0x0080,1}}
   };
   const unsigned lengths[] = {0, 1, 15, 16, 17, 31, 33, 128};
   uint64_t saved[4096];
@@ -541,7 +543,7 @@ static void check_bf16_arithmetic(const char *path) {
       for (unsigned i = 0; i < 128; ++i) {
         // First isolate one inexact lane amongst exact signed zeros. Then
         // interleave exceptional and regular inputs across packed beats.
-        const struct bf16_case *p = &pairs[op][pattern ? (i + 3) % 8 : (i ? 5 : 0)];
+        const struct bf16_case *p = &pairs[op][pattern ? (i + 3) % 10 : (i ? 5 : 0)];
         a[i] = p->a;
         b[i] = p->b;
         result[i] = p->result;

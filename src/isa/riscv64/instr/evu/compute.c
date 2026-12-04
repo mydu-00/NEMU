@@ -315,23 +315,14 @@ static void execute_fp_ew(Decode *s, EvuJob *job, const uint8_t *vs2, const uint
 static void execute_bf16(EvuJob *job, const uint8_t *vs2, const uint8_t *vs1, uint32_t vl) {
   job->uses_fp = true;
   for (unsigned i = 0; i < vl; ++i) {
-    softfloat_exceptionFlags = 0;
     const float64_t a = bf16_to_f64((bfloat16_t){ .v = get_element(vs2, i, 1) });
     const float64_t b = bf16_to_f64((bfloat16_t){ .v = get_element(vs1, i, 1) });
     // Binary64 holds the exact BF16 product, including extreme exponents. An
     // addition that loses bits in binary64 has an addend far below half a BF16 ulp.
     const float64_t wide = job->opcode == EVU_BF16_ADD ? f64_add(a, b) : f64_mul(a, b);
     const bfloat16_t result = f64_to_bf16(wide);
-    // The packed contract tests tininess on the delivered BF16 exponent. In
-    // particular an inexact result rounded up to the smallest normal sets NX alone.
-    uint8_t flags = softfloat_exceptionFlags & ~softfloat_flag_underflow;
-    if ((flags & softfloat_flag_inexact) && !(result.v & 0x7f80))
-      flags |= softfloat_flag_underflow;
-    job->flags |= flags;
     set_element(job->output, i, 1, result.v);
   }
-  // Lane flags have already been accumulated after applying BF16 tininess.
-  softfloat_exceptionFlags = 0;
 }
 
 static void execute_reduce(EvuJob *job, const uint8_t *vs2, const uint8_t *vs1, uint8_t *output, uint32_t vl) {
